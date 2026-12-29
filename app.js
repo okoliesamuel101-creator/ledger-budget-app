@@ -13,25 +13,47 @@
   };
   const CHART_TOKENS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6'];
 
+  const SCHEMA_VERSION = 2;
+
   const DEFAULT_CATEGORIES = [
-    { id: 'food', name: 'Food & Dining', type: 'expense', token: '--chart-1', bucket: 'wants' },
-    { id: 'groceries', name: 'Groceries', type: 'expense', token: '--chart-2', bucket: 'needs' },
-    { id: 'transport', name: 'Transport & Fuel', type: 'expense', token: '--chart-3', bucket: 'needs' },
-    { id: 'housing', name: 'Housing & Bills', type: 'expense', token: '--chart-4', bucket: 'needs' },
-    { id: 'utilities', name: 'Power & Data', type: 'expense', token: '--chart-5', bucket: 'needs' },
-    { id: 'health', name: 'Health', type: 'expense', token: '--chart-6', bucket: 'needs' },
-    { id: 'shopping', name: 'Shopping', type: 'expense', token: '--chart-2', bucket: 'wants' },
-    { id: 'entertainment', name: 'Entertainment', type: 'expense', token: '--chart-4', bucket: 'wants' },
-    { id: 'family', name: 'Family & Giving', type: 'expense', token: '--chart-1', bucket: 'wants' },
-    { id: 'savings', name: 'Savings Transfer', type: 'expense', token: '--success', bucket: 'savings' },
-    { id: 'other_exp', name: 'Other Expense', type: 'expense', token: '--muted', bucket: 'wants' },
-    { id: 'salary', name: 'Salary', type: 'income', token: '--success', bucket: 'income' },
-    { id: 'freelance', name: 'Freelance / Gig', type: 'income', token: '--chart-2', bucket: 'income' },
-    { id: 'business', name: 'Business Sales', type: 'income', token: '--chart-3', bucket: 'income' },
-    { id: 'gift', name: 'Gift / Refund', type: 'income', token: '--chart-4', bucket: 'income' },
-    { id: 'investment', name: 'Investment', type: 'income', token: '--chart-1', bucket: 'income' },
-    { id: 'other_inc', name: 'Other Income', type: 'income', token: '--muted', bucket: 'income' }
+    // Expenses (12 personal categories)
+    { id: 'food', name: 'Food', type: 'expense', token: '--chart-1', bucket: 'needs', short: 'FD' },
+    { id: 'data', name: 'Data', type: 'expense', token: '--chart-3', bucket: 'needs', short: 'DT' },
+    { id: 'airtime', name: 'Airtime', type: 'expense', token: '--chart-5', bucket: 'needs', short: 'AT' },
+    { id: 'transport', name: 'Transportation', type: 'expense', token: '--chart-2', bucket: 'needs', short: 'TR' },
+    { id: 'family', name: 'Family Support', type: 'expense', token: '--chart-4', bucket: 'wants', short: 'FM', hint: 'Giving money to family' },
+    { id: 'tithes', name: 'Tithes & Offering', type: 'expense', token: '--chart-1', bucket: 'wants', short: 'TO' },
+    { id: 'charity', name: 'Charity & Alms', type: 'expense', token: '--chart-6', bucket: 'wants', short: 'CA' },
+    { id: 'betting', name: 'Betting', type: 'expense', token: '--chart-4', bucket: 'wants', short: 'BT' },
+    { id: 'toiletries', name: 'Soap & Toiletries', type: 'expense', token: '--chart-5', bucket: 'needs', short: 'ST', hint: 'Detergent, soap, toothpaste, cream, perfume' },
+    { id: 'haircut', name: 'Haircut', type: 'expense', token: '--chart-2', bucket: 'wants', short: 'HC' },
+    { id: 'clothes', name: 'Clothes', type: 'expense', token: '--chart-1', bucket: 'wants', short: 'CL' },
+    { id: 'appliances', name: 'Home Appliances', type: 'expense', token: '--chart-3', bucket: 'wants', short: 'HA' },
+    // Income (8 personal categories)
+    { id: 'salary', name: 'Salary', type: 'income', token: '--success', bucket: 'income', short: 'SL' },
+    { id: 'youtube', name: 'YouTube Income', type: 'income', token: '--chart-4', bucket: 'income', short: 'YT' },
+    { id: 'side_gig', name: 'Side Gig', type: 'income', token: '--chart-2', bucket: 'income', short: 'SG' },
+    { id: 'gift', name: 'Gift / Sent Money', type: 'income', token: '--chart-3', bucket: 'income', short: 'GF', hint: 'Someone sent or gave you money' },
+    { id: 'appraisal', name: 'Appraisal Bonus', type: 'income', token: '--chart-1', bucket: 'income', short: 'AB', hint: 'Company appraisal (twice a year)' },
+    { id: 'profit_sharing', name: 'Profit Sharing', type: 'income', token: '--chart-5', bucket: 'income', short: 'PS', hint: 'Company profit sharing payout' },
+    { id: 'housing_allowance', name: 'Housing Allowance', type: 'income', token: '--chart-6', bucket: 'income', short: 'HO', hint: 'Company housing payment' },
+    { id: 'channel_sale', name: 'YouTube Channel Sale', type: 'income', token: '--chart-2', bucket: 'income', short: 'CS', hint: 'Selling a monetized YouTube channel' }
   ];
+
+  // Safe mapping when migrating any existing transactions saved under v1 default IDs
+  const LEGACY_CATEGORY_MAP = {
+    groceries: 'food',
+    utilities: 'data',
+    shopping: 'clothes',
+    freelance: 'side_gig',
+    business: 'youtube',
+    investment: 'profit_sharing',
+    housing: 'appliances',
+    health: 'toiletries',
+    entertainment: 'betting',
+    other_exp: 'food',
+    other_inc: 'gift'
+  };
 
   function getRealToday() {
     const d = new Date();
@@ -79,6 +101,13 @@
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#5a6d66';
   }
 
+  function categoryInitials(cat) {
+    if (cat && cat.short) return cat.short;
+    const words = String(cat?.name || 'OT').replace(/&/g, '').trim().split(/\s+/);
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    return words[0].slice(0, 2).toUpperCase();
+  }
+
   function buildSeedState() {
     const m0 = CURRENT_MONTH;
     const m1 = monthShift(m0, -1);
@@ -91,12 +120,22 @@
     const d = (day) => `${m0}-${String(Math.min(day, Math.max(1, todayNum), dim)).padStart(2, '0')}`;
 
     const defaultBudgetMap = {
-      housing: 95000, groceries: 80000, transport: 45000, utilities: 35000,
-      food: 30000, health: 20000, shopping: 25000, entertainment: 15000,
-      family: 25000, savings: 80000, other_exp: 10000
+      food: 65000,
+      data: 15000,
+      airtime: 8000,
+      transport: 40000,
+      family: 35000,
+      tithes: 40000,
+      charity: 10000,
+      betting: 10000,
+      toiletries: 20000,
+      haircut: 5000,
+      clothes: 25000,
+      appliances: 20000
     };
 
     return {
+      schemaVersion: SCHEMA_VERSION,
       currency: 'NGN',
       theme: 'system',
       incomeTarget: 0,
@@ -105,57 +144,128 @@
       installBannerDismissed: false,
       categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
       transactions: [
-        { id: uid('tx'), type: 'income', amount: 420000, categoryId: 'salary', date: d(1), note: 'Monthly salary deposit', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'income', amount: 85000, categoryId: 'freelance', date: d(9), note: 'UI design consultation', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'income', amount: 32000, categoryId: 'business', date: d(16), note: 'Weekend store orders', method: 'Mobile Wallet' },
-        { id: uid('tx'), type: 'income', amount: 15000, categoryId: 'gift', date: d(20), note: 'Cashback & refund', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 95000, categoryId: 'housing', date: d(2), note: 'Monthly apartment contribution', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 60000, categoryId: 'savings', date: d(2), note: 'Auto transfer to emergency fund', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 18500, categoryId: 'utilities', date: d(3), note: 'Prepaid electricity units', method: 'Mobile Wallet' },
-        { id: uid('tx'), type: 'expense', amount: 34000, categoryId: 'groceries', date: d(4), note: 'Pantry restock', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 4500, categoryId: 'transport', date: d(5), note: 'Commute & ride-share', method: 'Cash' },
-        { id: uid('tx'), type: 'expense', amount: 8200, categoryId: 'food', date: d(6), note: 'Lunch with friends', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 12000, categoryId: 'utilities', date: d(7), note: 'Fiber & mobile data', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 16000, categoryId: 'transport', date: d(10), note: 'Fuel refill', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 22500, categoryId: 'groceries', date: d(11), note: 'Weekly market run', method: 'Cash' },
-        { id: uid('tx'), type: 'expense', amount: 14500, categoryId: 'health', date: d(12), note: 'Pharmacy & checkup', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 19000, categoryId: 'family', date: d(14), note: 'Sent home to family', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 6800, categoryId: 'food', date: d(15), note: 'Takeout dinner', method: 'Mobile Wallet' },
-        { id: uid('tx'), type: 'expense', amount: 28000, categoryId: 'shopping', date: d(17), note: 'Work shoes & shirt', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 9500, categoryId: 'entertainment', date: d(18), note: 'Cinema & streaming', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 11200, categoryId: 'transport', date: d(19), note: 'Ride-hailing trips', method: 'Mobile Wallet' },
-        { id: uid('tx'), type: 'expense', amount: 17800, categoryId: 'groceries', date: d(21), note: 'Fresh produce & eggs', method: 'Cash' },
-        { id: uid('tx'), type: 'expense', amount: 2200, categoryId: 'transport', date: d(todayNum), note: 'Morning commute', method: 'Cash' },
-        { id: uid('tx'), type: 'expense', amount: 3500, categoryId: 'food', date: d(todayNum), note: 'Lunch bowl', method: 'Mobile Wallet' },
-        { id: uid('tx'), type: 'income', amount: 420000, categoryId: 'salary', date: `${m1}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'income', amount: 65000, categoryId: 'freelance', date: `${m1}-14`, note: 'Landing page project', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 95000, categoryId: 'housing', date: `${m1}-02`, note: 'Rent share', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 68000, categoryId: 'groceries', date: `${m1}-08`, note: 'Monthly groceries', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 42000, categoryId: 'transport', date: `${m1}-12`, note: 'Fuel & commute', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 31000, categoryId: 'utilities', date: `${m1}-05`, note: 'Power & internet', method: 'Mobile Wallet' },
-        { id: uid('tx'), type: 'expense', amount: 34000, categoryId: 'food', date: `${m1}-19`, note: 'Dining out', method: 'Card' },
-        { id: uid('tx'), type: 'expense', amount: 50000, categoryId: 'savings', date: `${m1}-03`, note: 'Savings deposit', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'income', amount: 420000, categoryId: 'salary', date: `${m2}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 298000, categoryId: 'housing', date: `${m2}-10`, note: 'Rent & bills', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 82000, categoryId: 'groceries', date: `${m2}-14`, note: 'Groceries & dining', method: 'Cash' },
-        { id: uid('tx'), type: 'income', amount: 455000, categoryId: 'salary', date: `${m3}-01`, note: 'Salary & resale', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 337000, categoryId: 'housing', date: `${m3}-05`, note: 'Living expenses', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'income', amount: 410000, categoryId: 'salary', date: `${m4}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 340000, categoryId: 'housing', date: `${m4}-08`, note: 'Monthly expenses', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'income', amount: 390000, categoryId: 'salary', date: `${m5}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
-        { id: uid('tx'), type: 'expense', amount: 316000, categoryId: 'housing', date: `${m5}-06`, note: 'Monthly bills', method: 'Bank Transfer' }
+        // Current month income
+        { id: uid('tx'), type: 'income', amount: 380000, categoryId: 'salary', date: d(1), note: 'Monthly salary', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 95000, categoryId: 'youtube', date: d(8), note: 'Monthly YouTube AdSense payout', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 45000, categoryId: 'side_gig', date: d(15), note: 'Side gig payment', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 20000, categoryId: 'gift', date: d(20), note: 'Friend sent me money', method: 'Bank Transfer' },
+
+        // Current month expenses
+        { id: uid('tx'), type: 'expense', amount: 38000, categoryId: 'tithes', date: d(2), note: 'Monthly tithe & offering', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 25000, categoryId: 'family', date: d(3), note: 'Sent home to family', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 12000, categoryId: 'data', date: d(4), note: 'Monthly data plan', method: 'Mobile Wallet' },
+        { id: uid('tx'), type: 'expense', amount: 3000, categoryId: 'airtime', date: d(4), note: 'Airtime recharge', method: 'Mobile Wallet' },
+        { id: uid('tx'), type: 'expense', amount: 18500, categoryId: 'food', date: d(5), note: 'Foodstuff & meals', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 14200, categoryId: 'toiletries', date: d(7), note: 'Detergent, soap, toothpaste & cream', method: 'Card' },
+        { id: uid('tx'), type: 'expense', amount: 8500, categoryId: 'transport', date: d(9), note: 'Transport to work', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 3500, categoryId: 'haircut', date: d(11), note: 'Barbing haircut', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 5000, categoryId: 'betting', date: d(12), note: 'Weekend ticket', method: 'Mobile Wallet' },
+        { id: uid('tx'), type: 'expense', amount: 6000, categoryId: 'charity', date: d(14), note: 'Charity & alms', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 18000, categoryId: 'clothes', date: d(17), note: 'New shirt & trousers', method: 'Card' },
+        { id: uid('tx'), type: 'expense', amount: 16500, categoryId: 'food', date: d(19), note: 'Meals & groceries', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 11000, categoryId: 'transport', date: d(22), note: 'Commute & rides', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 3000, categoryId: 'food', date: d(todayNum), note: 'Lunch', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 2000, categoryId: 'transport', date: d(todayNum), note: 'Transport fare', method: 'Cash' },
+
+        // Prior months (for 6-month trend)
+        { id: uid('tx'), type: 'income', amount: 380000, categoryId: 'salary', date: `${m1}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 110000, categoryId: 'youtube', date: `${m1}-22`, note: 'YouTube income', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 58000, categoryId: 'food', date: `${m1}-08`, note: 'Food for the month', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 34000, categoryId: 'transport', date: `${m1}-12`, note: 'Monthly transport', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 38000, categoryId: 'tithes', date: `${m1}-02`, note: 'Tithes & offering', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 30000, categoryId: 'family', date: `${m1}-05`, note: 'Family support', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 14000, categoryId: 'data', date: `${m1}-04`, note: 'Data bundles', method: 'Mobile Wallet' },
+        { id: uid('tx'), type: 'expense', amount: 45000, categoryId: 'appliances', date: `${m1}-18`, note: 'Blender / fan', method: 'Card' },
+
+        { id: uid('tx'), type: 'income', amount: 380000, categoryId: 'salary', date: `${m2}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 250000, categoryId: 'channel_sale', date: `${m2}-15`, note: 'Sold monetized YouTube channel', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 62000, categoryId: 'food', date: `${m2}-10`, note: 'Food', method: 'Cash' },
+        { id: uid('tx'), type: 'expense', amount: 40000, categoryId: 'family', date: `${m2}-12`, note: 'Family support', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 110000, categoryId: 'appliances', date: `${m2}-20`, note: 'Home appliance purchase', method: 'Bank Transfer' },
+
+        { id: uid('tx'), type: 'income', amount: 380000, categoryId: 'salary', date: `${m3}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 150000, categoryId: 'appraisal', date: `${m3}-19`, note: 'Mid-year appraisal bonus', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 210000, categoryId: 'food', date: `${m3}-10`, note: 'Monthly living expenses', method: 'Bank Transfer' },
+
+        { id: uid('tx'), type: 'income', amount: 380000, categoryId: 'salary', date: `${m4}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 80000, categoryId: 'profit_sharing', date: `${m4}-21`, note: 'Company profit sharing', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 195000, categoryId: 'food', date: `${m4}-14`, note: 'Monthly living expenses', method: 'Bank Transfer' },
+
+        { id: uid('tx'), type: 'income', amount: 380000, categoryId: 'salary', date: `${m5}-01`, note: 'Monthly salary', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 120000, categoryId: 'housing_allowance', date: `${m5}-15`, note: 'Housing allowance', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 185000, categoryId: 'food', date: `${m5}-12`, note: 'Monthly living expenses', method: 'Bank Transfer' }
       ],
       budgets: {
         [m0]: { ...defaultBudgetMap },
         [m1]: { ...defaultBudgetMap }
       },
       templates: [
-        { id: uid('tpl'), label: 'Commute', type: 'expense', amount: 2000, categoryId: 'transport', method: 'Cash' },
-        { id: uid('tpl'), label: 'Lunch', type: 'expense', amount: 3500, categoryId: 'food', method: 'Mobile Wallet' },
-        { id: uid('tpl'), label: 'Data Top-up', type: 'expense', amount: 5000, categoryId: 'utilities', method: 'Bank Transfer' },
-        { id: uid('tpl'), label: 'Side Gig', type: 'income', amount: 25000, categoryId: 'freelance', method: 'Bank Transfer' }
+        { id: uid('tpl'), label: 'Food', type: 'expense', amount: 3000, categoryId: 'food', method: 'Cash' },
+        { id: uid('tpl'), label: 'Transport', type: 'expense', amount: 2000, categoryId: 'transport', method: 'Cash' },
+        { id: uid('tpl'), label: 'Data', type: 'expense', amount: 5000, categoryId: 'data', method: 'Mobile Wallet' },
+        { id: uid('tpl'), label: 'Airtime', type: 'expense', amount: 1000, categoryId: 'airtime', method: 'Mobile Wallet' }
       ]
     };
+  }
+
+  function migrateToSchemaV2(p) {
+    // If the user hasn't cleared sample data yet, refresh cleanly to their personalized sample set
+    if (p.isSample) {
+      const fresh = buildSeedState();
+      fresh.currency = p.currency || 'NGN';
+      fresh.theme = p.theme || 'system';
+      fresh.installBannerDismissed = Boolean(p.installBannerDismissed);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch {}
+      return fresh;
+    }
+
+    // Preserve real user data while replacing old default categories with the personalized list
+    const newIds = new Set(DEFAULT_CATEGORIES.map(c => c.id));
+    const userCustomCats = (Array.isArray(p.categories) ? p.categories : [])
+      .filter(c => String(c.id || '').startsWith('cat_') && !newIds.has(c.id));
+    const mergedCats = [...DEFAULT_CATEGORIES.map(c => ({ ...c })), ...userCustomCats];
+    const validIds = new Set(mergedCats.map(c => c.id));
+    const mapId = (id, fallbackType) => {
+      if (validIds.has(id)) return id;
+      if (LEGACY_CATEGORY_MAP[id] && validIds.has(LEGACY_CATEGORY_MAP[id])) return LEGACY_CATEGORY_MAP[id];
+      return fallbackType === 'income' ? 'gift' : 'food';
+    };
+
+    const migratedTxs = (p.transactions || []).map(tx => ({
+      ...tx,
+      categoryId: mapId(tx.categoryId, tx.type)
+    }));
+
+    const migratedBudgets = {};
+    for (const [ym, map] of Object.entries(p.budgets || {})) {
+      const next = {};
+      for (const [cid, val] of Object.entries(map || {})) {
+        const target = mapId(cid, 'expense');
+        next[target] = (next[target] || 0) + (Number(val) || 0);
+      }
+      migratedBudgets[ym] = next;
+    }
+
+    const migratedTpls = (Array.isArray(p.templates) ? p.templates : []).map(tpl => ({
+      ...tpl,
+      categoryId: mapId(tpl.categoryId, tpl.type)
+    }));
+
+    const result = {
+      schemaVersion: SCHEMA_VERSION,
+      currency: p.currency || 'NGN',
+      theme: p.theme || 'system',
+      incomeTarget: Number(p.incomeTarget) || 0,
+      isSample: false,
+      sampleBannerDismissed: Boolean(p.sampleBannerDismissed),
+      installBannerDismissed: Boolean(p.installBannerDismissed),
+      categories: mergedCats,
+      transactions: migratedTxs,
+      budgets: migratedBudgets,
+      templates: migratedTpls
+    };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(result)); } catch {}
+    return result;
   }
 
   function loadState() {
@@ -164,7 +274,11 @@
       if (!raw) return buildSeedState();
       const p = JSON.parse(raw);
       if (!p || !Array.isArray(p.transactions) || !Array.isArray(p.categories)) return buildSeedState();
+      if ((p.schemaVersion || 1) < SCHEMA_VERSION) {
+        return migrateToSchemaV2(p);
+      }
       return {
+        schemaVersion: SCHEMA_VERSION,
         currency: p.currency || 'NGN',
         theme: p.theme || 'system',
         incomeTarget: Number(p.incomeTarget) || 0,
@@ -345,7 +459,7 @@
       <div class="tx-row" data-edit-tx="${esc(tx.id)}">
         <div class="tx-main">
           <div class="tx-avatar" style="background: color-mix(in srgb, var(${cat.token}) 15%, transparent); color: var(${cat.token});">
-            ${esc(cat.name.slice(0, 2).toUpperCase())}
+            ${esc(categoryInitials(cat))}
           </div>
           <div style="min-width: 0;">
             <div class="tx-title truncate">${esc(tx.note || cat.name)}</div>
@@ -589,10 +703,13 @@
       const bColor = limit === 0 ? 'var(--muted)' : cpct >= 100 ? 'var(--error)' : cpct >= 80 ? 'var(--warning)' : 'var(--success)';
       return `<div class="card" style="display:flex; flex-direction:column; gap:11px;">
         <div class="flex-between">
-          <button type="button" data-filter-cat="${esc(cat.id)}" class="row-gap" style="font-weight:700; font-size:14px;">
-            <span class="cat-dot" style="background: var(${cat.token}); width:11px; height:11px;"></span>
-            <span>${esc(cat.name)}</span>
-          </button>
+          <div style="min-width:0;">
+            <button type="button" data-filter-cat="${esc(cat.id)}" class="row-gap" style="font-weight:700; font-size:14px;">
+              <span class="cat-dot" style="background: var(${cat.token}); width:11px; height:11px;"></span>
+              <span>${esc(cat.name)}</span>
+            </button>
+            ${cat.hint ? `<div class="sec-sub" style="margin-left:19px;">${esc(cat.hint)}</div>` : ''}
+          </div>
           <span class="badge ${limit === 0 ? 'tint-muted' : cpct >= 100 ? 'tint-error' : cpct >= 80 ? 'tint-warning' : 'tint-success'} tabular-nums">${limit === 0 ? 'No limit' : `${cpct}%`}</span>
         </div>
         <div class="progress-track"><div class="progress-fill" style="width:${limit > 0 ? Math.min(100, cpct) : (spent > 0 ? 100 : 0)}%; background:${bColor};"></div></div>
@@ -835,11 +952,21 @@
     const cats = state.categories.filter(c => c.type === modalTxType);
     if (!cats.some(c => c.id === modalCatId)) modalCatId = cats[0]?.id || '';
     document.getElementById('txCategoryGrid').innerHTML = cats.map(c => `
-      <button type="button" data-pick-cat="${esc(c.id)}" class="cat-pill ${c.id === modalCatId ? 'selected' : ''}">
+      <button type="button" data-pick-cat="${esc(c.id)}" title="${esc(c.hint || c.name)}" class="cat-pill ${c.id === modalCatId ? 'selected' : ''}">
         <span class="cat-dot" style="background: var(${c.token});"></span>
         <span class="truncate">${esc(c.name)}</span>
       </button>
     `).join('');
+    const activeCat = cats.find(c => c.id === modalCatId);
+    const hintEl = document.getElementById('txCategoryHint');
+    if (hintEl) {
+      if (activeCat && activeCat.hint) {
+        hintEl.textContent = activeCat.hint;
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.classList.add('hidden');
+      }
+    }
   }
 
   function saveTx(keepOpen = false) {
@@ -993,7 +1120,8 @@
     wants.forEach(c => { map[c.id] = r((inc * 0.3) / wants.length); });
     sav.forEach(c => { map[c.id] = r((inc * 0.2) / sav.length); });
     state.budgets[selectedMonth] = map; state.incomeTarget = inc; saveState();
-    document.getElementById('splitModal').classList.add('hidden'); render(); showToast('50/30/20 budget applied');
+    document.getElementById('splitModal').classList.add('hidden'); render();
+    showToast(sav.length ? '50/30/20 budget applied' : 'Applied 50/30/20 (20% left unallocated as savings)');
   });
 
   ['addEntryBtn', 'mobileAddBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => openTxModal(null)));

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ledger-pwa-v1';
+const CACHE_VERSION = 'ledger-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
