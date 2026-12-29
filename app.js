@@ -13,14 +13,15 @@
   };
   const CHART_TOKENS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6'];
 
-  const SCHEMA_VERSION = 2;
+  const SCHEMA_VERSION = 3;
 
   const DEFAULT_CATEGORIES = [
-    // Expenses (12 personal categories)
+    // Expenses (14 personal categories)
     { id: 'food', name: 'Food', type: 'expense', token: '--chart-1', bucket: 'needs', short: 'FD' },
     { id: 'data', name: 'Data', type: 'expense', token: '--chart-3', bucket: 'needs', short: 'DT' },
     { id: 'airtime', name: 'Airtime', type: 'expense', token: '--chart-5', bucket: 'needs', short: 'AT' },
     { id: 'transport', name: 'Transportation', type: 'expense', token: '--chart-2', bucket: 'needs', short: 'TR' },
+    { id: 'bank_loan', name: 'Bank Loan', type: 'expense', token: '--chart-6', bucket: 'needs', short: 'BL', hint: 'Monthly bank loan repayment' },
     { id: 'family', name: 'Family Support', type: 'expense', token: '--chart-4', bucket: 'wants', short: 'FM', hint: 'Giving money to family' },
     { id: 'tithes', name: 'Tithes & Offering', type: 'expense', token: '--chart-1', bucket: 'wants', short: 'TO' },
     { id: 'charity', name: 'Charity & Alms', type: 'expense', token: '--chart-6', bucket: 'wants', short: 'CA' },
@@ -29,6 +30,7 @@
     { id: 'haircut', name: 'Haircut', type: 'expense', token: '--chart-2', bucket: 'wants', short: 'HC' },
     { id: 'clothes', name: 'Clothes', type: 'expense', token: '--chart-1', bucket: 'wants', short: 'CL' },
     { id: 'appliances', name: 'Home Appliances', type: 'expense', token: '--chart-3', bucket: 'wants', short: 'HA' },
+    { id: 'savings', name: 'Savings', type: 'expense', token: '--success', bucket: 'savings', short: 'SV', hint: 'Money set aside for savings' },
     // Income (8 personal categories)
     { id: 'salary', name: 'Salary', type: 'income', token: '--success', bucket: 'income', short: 'SL' },
     { id: 'youtube', name: 'YouTube Income', type: 'income', token: '--chart-4', bucket: 'income', short: 'YT' },
@@ -124,6 +126,7 @@
       data: 15000,
       airtime: 8000,
       transport: 40000,
+      bank_loan: 55000,
       family: 35000,
       tithes: 40000,
       charity: 10000,
@@ -131,7 +134,8 @@
       toiletries: 20000,
       haircut: 5000,
       clothes: 25000,
-      appliances: 20000
+      appliances: 20000,
+      savings: 80000
     };
 
     return {
@@ -151,6 +155,8 @@
         { id: uid('tx'), type: 'income', amount: 20000, categoryId: 'gift', date: d(20), note: 'Friend sent me money', method: 'Bank Transfer' },
 
         // Current month expenses
+        { id: uid('tx'), type: 'expense', amount: 55000, categoryId: 'bank_loan', date: d(2), note: 'Monthly bank loan repayment', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 60000, categoryId: 'savings', date: d(2), note: 'Monthly savings deposit', method: 'Bank Transfer' },
         { id: uid('tx'), type: 'expense', amount: 38000, categoryId: 'tithes', date: d(2), note: 'Monthly tithe & offering', method: 'Bank Transfer' },
         { id: uid('tx'), type: 'expense', amount: 25000, categoryId: 'family', date: d(3), note: 'Sent home to family', method: 'Bank Transfer' },
         { id: uid('tx'), type: 'expense', amount: 12000, categoryId: 'data', date: d(4), note: 'Monthly data plan', method: 'Mobile Wallet' },
