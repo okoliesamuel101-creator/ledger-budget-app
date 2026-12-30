@@ -13,11 +13,11 @@
   };
   const CHART_TOKENS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6'];
 
-  const SCHEMA_VERSION = 3;
+  const SCHEMA_VERSION = 4;
 
   const DEFAULT_CATEGORIES = [
     // Expenses (14 personal categories)
-    { id: 'food', name: 'Food', type: 'expense', token: '--chart-1', bucket: 'needs', short: 'FD' },
+    { id: 'food', name: 'Food & Drinks', type: 'expense', token: '--chart-1', bucket: 'needs', short: 'FD', hint: 'Meals, water, mineral, yoghurt, snacks' },
     { id: 'data', name: 'Data', type: 'expense', token: '--chart-3', bucket: 'needs', short: 'DT' },
     { id: 'airtime', name: 'Airtime', type: 'expense', token: '--chart-5', bucket: 'needs', short: 'AT' },
     { id: 'transport', name: 'Transportation', type: 'expense', token: '--chart-2', bucket: 'needs', short: 'TR' },
@@ -31,10 +31,11 @@
     { id: 'clothes', name: 'Clothes', type: 'expense', token: '--chart-1', bucket: 'wants', short: 'CL' },
     { id: 'appliances', name: 'Home Appliances', type: 'expense', token: '--chart-3', bucket: 'wants', short: 'HA' },
     { id: 'savings', name: 'Savings', type: 'expense', token: '--success', bucket: 'savings', short: 'SV', hint: 'Money set aside for savings' },
-    // Income (8 personal categories)
+    // Income (9 personal categories)
     { id: 'salary', name: 'Salary', type: 'income', token: '--success', bucket: 'income', short: 'SL' },
     { id: 'youtube', name: 'YouTube Income', type: 'income', token: '--chart-4', bucket: 'income', short: 'YT' },
     { id: 'side_gig', name: 'Side Gig', type: 'income', token: '--chart-2', bucket: 'income', short: 'SG' },
+    { id: 'book_sales', name: 'Book Sales', type: 'income', token: '--chart-1', bucket: 'income', short: 'BS', hint: 'Sales from your published books' },
     { id: 'gift', name: 'Gift / Sent Money', type: 'income', token: '--chart-3', bucket: 'income', short: 'GF', hint: 'Someone sent or gave you money' },
     { id: 'appraisal', name: 'Appraisal Bonus', type: 'income', token: '--chart-1', bucket: 'income', short: 'AB', hint: 'Company appraisal (twice a year)' },
     { id: 'profit_sharing', name: 'Profit Sharing', type: 'income', token: '--chart-5', bucket: 'income', short: 'PS', hint: 'Company profit sharing payout' },
@@ -153,6 +154,7 @@
         { id: uid('tx'), type: 'income', amount: 95000, categoryId: 'youtube', date: d(8), note: 'Monthly YouTube AdSense payout', method: 'Bank Transfer' },
         { id: uid('tx'), type: 'income', amount: 45000, categoryId: 'side_gig', date: d(15), note: 'Side gig payment', method: 'Bank Transfer' },
         { id: uid('tx'), type: 'income', amount: 20000, categoryId: 'gift', date: d(20), note: 'Friend sent me money', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'income', amount: 18000, categoryId: 'book_sales', date: d(21), note: 'Book copies sold', method: 'Bank Transfer' },
 
         // Current month expenses
         { id: uid('tx'), type: 'expense', amount: 55000, categoryId: 'bank_loan', date: d(2), note: 'Monthly bank loan repayment', method: 'Bank Transfer' },
@@ -206,7 +208,7 @@
         [m1]: { ...defaultBudgetMap }
       },
       templates: [
-        { id: uid('tpl'), label: 'Food', type: 'expense', amount: 3000, categoryId: 'food', method: 'Cash' },
+        { id: uid('tpl'), label: 'Food & Drinks', type: 'expense', amount: 3000, categoryId: 'food', method: 'Cash' },
         { id: uid('tpl'), label: 'Transport', type: 'expense', amount: 2000, categoryId: 'transport', method: 'Cash' },
         { id: uid('tpl'), label: 'Data', type: 'expense', amount: 5000, categoryId: 'data', method: 'Mobile Wallet' },
         { id: uid('tpl'), label: 'Airtime', type: 'expense', amount: 1000, categoryId: 'airtime', method: 'Mobile Wallet' }
