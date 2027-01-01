@@ -13,15 +13,16 @@
   };
   const CHART_TOKENS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6'];
 
-  const SCHEMA_VERSION = 4;
+  const SCHEMA_VERSION = 5;
 
   const DEFAULT_CATEGORIES = [
-    // Expenses (14 personal categories)
+    // Expenses (15 personal categories)
     { id: 'food', name: 'Food & Drinks', type: 'expense', token: '--chart-1', bucket: 'needs', short: 'FD', hint: 'Meals, water, mineral, yoghurt, snacks' },
     { id: 'data', name: 'Data', type: 'expense', token: '--chart-3', bucket: 'needs', short: 'DT' },
     { id: 'airtime', name: 'Airtime', type: 'expense', token: '--chart-5', bucket: 'needs', short: 'AT' },
     { id: 'transport', name: 'Transportation', type: 'expense', token: '--chart-2', bucket: 'needs', short: 'TR' },
     { id: 'bank_loan', name: 'Bank Loan', type: 'expense', token: '--chart-6', bucket: 'needs', short: 'BL', hint: 'Monthly bank loan repayment' },
+    { id: 'subscriptions', name: 'Subscriptions', type: 'expense', token: '--chart-5', bucket: 'needs', short: 'SB', hint: 'Google email, AI tools, voiceover, etc.' },
     { id: 'family', name: 'Family Support', type: 'expense', token: '--chart-4', bucket: 'wants', short: 'FM', hint: 'Giving money to family' },
     { id: 'tithes', name: 'Tithes & Offering', type: 'expense', token: '--chart-1', bucket: 'wants', short: 'TO' },
     { id: 'charity', name: 'Charity & Alms', type: 'expense', token: '--chart-6', bucket: 'wants', short: 'CA' },
@@ -128,6 +129,7 @@
       airtime: 8000,
       transport: 40000,
       bank_loan: 55000,
+      subscriptions: 25000,
       family: 35000,
       tithes: 40000,
       charity: 10000,
@@ -158,6 +160,7 @@
 
         // Current month expenses
         { id: uid('tx'), type: 'expense', amount: 55000, categoryId: 'bank_loan', date: d(2), note: 'Monthly bank loan repayment', method: 'Bank Transfer' },
+        { id: uid('tx'), type: 'expense', amount: 18000, categoryId: 'subscriptions', date: d(2), note: 'Google, AI & voiceover subscriptions', method: 'Card' },
         { id: uid('tx'), type: 'expense', amount: 60000, categoryId: 'savings', date: d(2), note: 'Monthly savings deposit', method: 'Bank Transfer' },
         { id: uid('tx'), type: 'expense', amount: 38000, categoryId: 'tithes', date: d(2), note: 'Monthly tithe & offering', method: 'Bank Transfer' },
         { id: uid('tx'), type: 'expense', amount: 25000, categoryId: 'family', date: d(3), note: 'Sent home to family', method: 'Bank Transfer' },
