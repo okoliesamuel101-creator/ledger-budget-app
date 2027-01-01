@@ -13,10 +13,10 @@
   };
   const CHART_TOKENS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6'];
 
-  const SCHEMA_VERSION = 6;
+  const SCHEMA_VERSION = 7;
 
   const DEFAULT_CATEGORIES = [
-    // Expenses (15 personal categories)
+    // Expenses (16 personal categories)
     { id: 'food', name: 'Food & Drinks', type: 'expense', token: '--chart-1', bucket: 'needs', short: 'FD', hint: 'Meals, water, mineral, yoghurt, snacks' },
     { id: 'data', name: 'Data', type: 'expense', token: '--chart-3', bucket: 'needs', short: 'DT' },
     { id: 'airtime', name: 'Airtime', type: 'expense', token: '--chart-5', bucket: 'needs', short: 'AT' },
@@ -32,7 +32,8 @@
     { id: 'clothes', name: 'Clothes', type: 'expense', token: '--chart-1', bucket: 'wants', short: 'CL' },
     { id: 'appliances', name: 'Home Appliances', type: 'expense', token: '--chart-3', bucket: 'wants', short: 'HA' },
     { id: 'savings', name: 'Savings', type: 'expense', token: '--success', bucket: 'savings', short: 'SV', hint: 'Money set aside for savings' },
-    // Income (10 personal categories)
+    { id: 'money_lent', name: 'Money Lent', type: 'expense', token: '--muted', bucket: 'lending', short: 'ML', hint: 'Money lent to someone (to be paid back)' },
+    // Income (11 personal categories)
     { id: 'salary', name: 'Salary', type: 'income', token: '--success', bucket: 'income', short: 'SL' },
     { id: 'youtube', name: 'YouTube Income', type: 'income', token: '--chart-4', bucket: 'income', short: 'YT' },
     { id: 'side_gig', name: 'Side Gig', type: 'income', token: '--chart-2', bucket: 'income', short: 'SG' },
@@ -42,7 +43,8 @@
     { id: 'profit_sharing', name: 'Profit Sharing', type: 'income', token: '--chart-5', bucket: 'income', short: 'PS', hint: 'Company profit sharing payout' },
     { id: 'housing_allowance', name: 'Housing Allowance', type: 'income', token: '--chart-6', bucket: 'income', short: 'HO', hint: 'Company housing payment' },
     { id: 'channel_sale', name: 'YouTube Channel Sale', type: 'income', token: '--chart-2', bucket: 'income', short: 'CS', hint: 'Selling a monetized YouTube channel' },
-    { id: 'borrowed_money', name: 'Borrowed Money', type: 'income', token: '--muted', bucket: 'income', short: 'BM', hint: 'Money borrowed from colleagues or friends (to be repaid)' }
+    { id: 'borrowed_money', name: 'Borrowed Money', type: 'income', token: '--muted', bucket: 'income', short: 'BM', hint: 'Money borrowed from colleagues or friends (to be repaid)' },
+    { id: 'loan_repaid', name: 'Loan Repaid to Me', type: 'income', token: '--muted', bucket: 'income', short: 'LR', hint: 'Repayment received from someone you lent money to' }
   ];
 
   // Safe mapping when migrating any existing transactions saved under v1 default IDs
